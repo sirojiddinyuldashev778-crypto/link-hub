@@ -81,26 +81,74 @@ function door(y) {
 const $full = $('#a2 .full'), $cp = $('#a2 .cp'); bx.style.transformOrigin = bin.style.transformOrigin = shop.style.transformOrigin = '0 0';
 
 // choosing: a wall of models drifts past, one of them comes forward, then it travels from China to Tashkent
-const wall = $('#a1 .wall'), cols = $$('#a1 .cl'), one = $('#a1 .one'), says = $$('#a1 .d'), $pick = $('#a1 .ph'), rt = $('#a1 .rt'), ways = $$('#a1 .rt path'), f1 = $('#a1 .f1'), f2 = $('#a1 .f2');
-let pk = {}, jr = {};
+const wall = $('#a1 .wall'), cols = $$('#a1 .cl'), one = $('#a1 .one'), says = $$('#a1 .d'), $pick = $('#a1 .ph'), sea = $('#a1 .yo'), sky = $('#a1 .qo');
+let pk = {}, jr = {}, lean = 1, slowly = 0, lastSail = 0;
 function lay() {
-  const { w, h } = box.get($pick), q = parseFloat(getComputedStyle(wall).columnGap) || 14, tw = (w - q * 4) / 3, th = tw * 1.25, ch = th * 5 + q * 4, bh = Math.min(h * .9, w * .92 * 1.25), bw = bh * .8, fw = f1.offsetWidth, fh = f1.offsetHeight;
-  one.style.width = bw + 'px'; const sm = Math.min(.42, (h * .4) / bh), cw = bw * sm, cc = bh * sm, A = [w * (narrow ? .2 : .2), h * (narrow ? .28 : .3)], B = [w * (narrow ? .7 : .72), h * (narrow ? .64 : .66)], M = [w * .72, h * (narrow ? .12 : .1)];
-  pk = { w, h, q, tw, th, ch, bw, bh, sm, cw, cc, A, B, M }; ways.forEach((e) => e.setAttribute('d', `M${A}Q${M} ${B}`)); pk.len = ways[1].getTotalLength(); ways.slice(1).forEach((e) => { e.style.strokeDasharray = pk.len + ' ' + pk.len; });
-  f1.style.left = Math.max(4, A[0] - fw * .5) + 'px'; f1.style.top = Math.max(10, A[1] - fh * 1.25) + 'px'; f2.style.left = Math.max(4, B[0] - cw / 2 - fw - 14) + 'px'; f2.style.top = B[1] + cc / 2 - fh + 'px';
+  const { w, h } = box.get($pick), q = parseFloat(getComputedStyle(wall).columnGap) || 14, tw = (w - q * 4) / 3, th = tw * 1.25, ch = th * 5 + q * 4, bh = Math.min(h * .9, w * .92 * 1.25), bw = bh * .8;
+  one.style.width = bw + 'px'; const d = Math.min(2, devicePixelRatio || 1) * lean; sea.d = narrow ? Math.min(d, 1.5) : d; sea.width = w * sea.d; sea.height = h * sea.d; sky.d = d; sky.width = w * d; sky.height = h * d;
+  pk = { w, h, q, tw, th, ch, bw, bh, f: Math.min(w * 1.6, h * 1.3), hz: h * .4 };
   // the years: the strip and the three stops are laid out once
   const s = box.get($('#a4 .stk')), gap = narrow ? s.w * 1.02 : Math.max(s.w * .86, 760); jr = { w: s.w, gap, strip: yrs.scrollWidth, x0: narrow ? parseFloat(getComputedStyle(stns[0]).getPropertyValue('--x')) || s.w * .06 : s.w * .16 };
 }
 function picks(y) {
-  const p = run(a1)(y), P = pk, g = still ? 1 : 1 - part(p, -.35, .34), out = part(p, .34, .5), mid = (P.h - P.ch) / 2;
+  const r = run(a1)(y), p = r < .44 ? r / .44 * .6 : .6 + (r - .44) / .56 * .4, P = pk, g = still ? 1 : 1 - part(p, -.35, .34), out = part(p, .34, .5), mid = (P.h - P.ch) / 2;
   cols.forEach((e, i) => { e.style.transform = `translate3d(0,${mid + (i === 1 ? 1 : -1) * (g + (i === 1 ? 0 : -.12)) * P.th * 1.15 - (i === 1 ? 0 : out * P.th * .3 * (i ? 1 : -1))}px,0)`; });
   wall.style.opacity = 1 - out; wall.style.visibility = out < 1 ? 'visible' : 'hidden';
-  const s0 = P.tw / P.bw, k = ease(part(p, .33, .5)), sh = ease(part(p, .61, .72)), go = ease(part(p, .7, 1)), slow = 1 + part(p, .5, .62) * .05, s = mix(mix(s0, 1, k) * slow, P.sm, sh);
-  const t = go, q = (i) => (1 - t) * (1 - t) * P.A[i] + 2 * t * (1 - t) * P.M[i] + t * t * P.B[i], cx = mix(P.w / 2, q(0), sh), cy = mix(P.h / 2 + g * P.th * 1.15 * (1 - k), q(1), sh);
-  one.style.transform = `translate3d(${cx - P.bw * s / 2}px,${cy - P.bh * s / 2}px,0) scale(${s})`;
-  $pick.classList.toggle('go2', sh > .3); rt.style.opacity = sh; ways[1].style.strokeDashoffset = ways[2].style.strokeDashoffset = P.len * (1 - go) + (go ? 0 : 20);
+  const s0 = P.tw / P.bw, k = ease(part(p, .33, .5)), sh = ease(part(p, .625, .715)), off3 = part(p, .588, .625), slow = 1 + part(p, .5, .62) * .05, big = mix(s0, 1, k) * slow;
+  go = part(p, .7, .985); go = mix(go, go * go * (3 - 2 * go), .6); trip = sh; loose = off3;
+  const cx = P.w / 2, cy = P.h / 2 + g * P.th * 1.15 * (1 - k); lift = { x: cx, y: cy, k: big * P.bh / 2804 };
+  one.style.transform = `translate3d(${cx}px,${cy}px,0) scale(${big}) translate(-50%,-50%)`; one.style.opacity = 1 - off3;
+  sea.style.opacity = sh; if (off3 && !sailing) sailing = requestAnimationFrame(sail);
   choose(says, p < .34 ? 0 : p < .64 ? 1 : 2, (e, on) => e.classList.toggle('on', on));
 }
+
+// the journey: a small world in true perspective. The photo flies along a turquoise road from the Chinese flag to the Uzbek one, and the camera flies backwards in front of it
+const LONG = 34, roadX = (s) => Math.sin(s * Math.PI * 3) * 1.7 * Math.sin(Math.PI * s) ** .7;
+// the four pieces of the photo: real volume painted with the photo itself (xq/hajm.py), 15 turns of each, 5 degrees apart
+const SET = [[444, 1415, -.1], [935, 1435, .22], [1362, 1710, -.3], [1793, 1395, .12]], U = .00073;
+let go = 0, trip = 0, loose = 0, sailing = 0, lift = { x: 0, y: 0, k: 0 };
+const rideX = (s) => roadX(s) + .76 - .56 * Math.sin(Math.PI * s) ** .6;
+function ride(now, c) {
+  const P = pk, g = sky.getContext('2d'), mid = Math.sin(go * Math.PI), bend = (roadX(Math.min(1, go + .02)) - roadX(Math.max(0, go - .02))) * mid, T = still ? 0 : now / 1000, out = [];
+  g.setTransform(sky.d, 0, 0, sky.d, 0, 0); g.clearRect(0, 0, P.w, P.h); g.imageSmoothingQuality = 'medium';
+  SET.forEach(([x, y, z], i) => {
+    const im = pic('q' + (i + 1)); if (!im.naturalWidth) return; const wx = rideX(go) + (x - 1121) * U * 1.06, wz = go * LONG + z * trip, wy = (2660 - y) * U + .2 + Math.sin(T * 1.7 + i * 1.3) * .035, q = c.at(wx, wy, wz);
+    const deg = clamp((bend * 62 + Math.sin(T * .9 + i * .8) * 13 + (i - 1.5) * -5 * mid) * trip, -34.9, 34.9), rot = (bend * 9 + (i - 1.5) * 3.2 * mid + Math.sin(T * 1.1 + i) * .8) * trip * Math.PI / 180, k = mix(lift.k, q.k * U, trip);
+    out.push([wz, im, mix(lift.x + (x - 1121) * lift.k, q.x, trip), mix(lift.y + (y - 1402) * lift.k, q.y, trip), k * 2600, deg / 5 + 7, rot]);
+  });
+  out.sort((a, b) => a[0] - b[0]).forEach(([, im, x, y, h, f, rot]) => {
+    const w = h * 186 / 720, n = Math.floor(f), e = f - n; g.save(); g.translate(x, y); g.rotate(rot);
+    for (const [m, o] of [[n, 1], [n + 1, e]]) if (o > .08 && m < 15) { g.globalAlpha = o; g.drawImage(im, m % 5 * 186, Math.floor(m / 5) * 720, 186, 720, -w / 2, -h / 2, w, h); } g.restore();
+  });
+}
+const flight = (s) => { const P = pk, z = s * LONG + 6.1, x = roadX(s) * .72; return { z, at: (px, py, pz) => { const k = P.f / (z - pz); return { k, x: P.w / 2 + (px - x) * k, y: P.hz + (2.05 - py) * k }; } }; };
+const pics3 = {}, pic = (n) => pics3[n] || (pics3[n] = Object.assign(new Image(), { src: `a/${n}.webp`, onload() { if (still) sailing = requestAnimationFrame(sail); } }));
+const hills = [[-7.5, -9, 0, 15], [6.5, -12, 1, 17], [-1, -17, 3, 20], [6.2, 3, 2, 8], [-6.4, 6, 1, 8], [6.6, 11, 0, 8.5], [-6.6, 15, 2, 8], [6.4, 20, 3, 8.5], [-6.4, 24, 0, 8.5], [6.8, 28, 1, 8]];
+function sail(now) {
+  if (loose <= 0 || !inBox) { sailing = 0; if (loose <= 0) sky.getContext('2d').clearRect(0, 0, sky.width, sky.height); return; } sailing = still ? 0 : requestAnimationFrame(sail);
+  // a weak phone gets fewer pixels, not fewer frames
+  { const gap = now - lastSail; lastSail = now; if (gap < 200) slowly = slowly * .9 + gap * .1; if (slowly > 27 && lean > .5) { lean = lean > .8 ? .7 : .5; slowly = 16; lay(); picks(cur); } }
+  const P = pk, g = sea.getContext('2d'), c = flight(go), at = c.at; ride(now, c); const fog = (z, a = 12, b = 58) => 1 - .82 * part(c.z - z, a, b); g.setTransform(sea.d, 0, 0, sea.d, 0, 0);
+  g.clearRect(0, 0, P.w, P.h);
+  const hill = ([x, z, n, w]) => { const im = pic('tog' + n), d = c.z - z; if (d < 2.4 || !im.naturalWidth) return; const q = at(x, 0, z), W1 = w * q.k, H1 = W1 * im.naturalHeight / im.naturalWidth; if (q.x + W1 / 2 < 0 || q.x - W1 / 2 > P.w) return; g.globalAlpha = part(d, 2.4, 6) * fog(z); g.drawImage(im, q.x - W1 / 2, q.y - H1 * .93, W1, H1); g.globalAlpha = 1; };
+  hills.filter((h) => h[1] < -2).forEach(hill);
+  // the road grows with the photo; every strip is a piece of the ground, so it narrows into the distance by itself
+  const N = 90, end = go, L = [], ribbon = (w, col, dx = 0) => { g.beginPath(); for (let i = 0; i <= N; i++) { const s = end * i / N, q = at(roadX(s) - w + dx, 0, s * LONG); g[i ? 'lineTo' : 'moveTo'](q.x, q.y); } for (let i = N; i >= 0; i--) { const s = end * i / N, q = at(roadX(s) + w + dx, 0, s * LONG); g.lineTo(q.x, q.y); } g.closePath(); g.fillStyle = col; g.fill(); };
+  const disc = (x, z, r, col, a = 1) => { if (c.z - z < .9) return; const q = at(x, 0, z), t = at(x, 0, z - r); g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.ellipse(q.x, q.y, r * q.k, Math.max(.5, q.y - t.y), 0, 0, 7); g.fill(); g.globalAlpha = 1; };
+  const far = at(0, 0, 0).y, near = at(0, 0, end * LONG + .01).y, tone = g.createLinearGradient(0, far, 0, Math.max(far + 1, near)); tone.addColorStop(0, go > .1 ? '#5fb3b7' : '#1c8a90'); tone.addColorStop(.35, '#1c8a90'); tone.addColorStop(1, '#05767c');
+  const pad = (x, z, a, r = 1) => { disc(x + .1 * r, z + .04, .78 * r, '#04282d', .06 * a); disc(x, z, .7 * r, '#ffffff', a); disc(x, z, .5 * r, '#05767c', a); disc(x, z, .2 * r, '#ffffff', a); };
+  if (end > .002) { ribbon(.37, '#04282d12', .1); ribbon(.35, '#fff'); ribbon(.235, tone); }
+  const M = 46, run2 = still ? 0 : now / 900 % 1; g.fillStyle = '#ffffffd9'; for (let i = 0; i < M; i++) { const a = (i + run2) / M, b = a + .008; if (b > end) break; const w = .03, q = [at(roadX(a) - w, 0, a * LONG), at(roadX(a) + w, 0, a * LONG), at(roadX(b) + w, 0, b * LONG), at(roadX(b) - w, 0, b * LONG)]; g.beginPath(); q.forEach((v, n) => g[n ? 'lineTo' : 'moveTo'](v.x, v.y)); g.fill(); }
+  pad(0, 0, 1); const land = part(go, .8, 1); if (land) pad(0, LONG, land); if (go > .012) pad(roadX(go), go * LONG, 1, mix(.62, 1, part(go, .985, 1)));
+  // soft shadows of the four pieces
+  SET.forEach(([x, , z]) => { const q = at(rideX(go) + (x - 1121) * U * 1.06, 0, go * LONG + z), w = .3 * q.k, h = w * .3, s = g.createRadialGradient(0, 0, 0, 0, 0, 1); s.addColorStop(0, '#04282d5c'); s.addColorStop(.5, '#04282d26'); s.addColorStop(1, '#04282d00'); g.save(); g.translate(q.x + w * .25, q.y); g.scale(w, h); g.fillStyle = s; g.fillRect(-1, -1, 2, 2); g.restore(); });
+  const mast = (k, x, z) => { const d = c.z - z; if (d < 1.4) return; const cl = pic('b-' + k), po = pic('tayoq'), q = at(x, 0, z), u = q.k * .88; if (!cl.naturalWidth || !po.naturalWidth) return; g.globalAlpha = part(d, 1.4, 3.2) * fog(z, 20, 90);
+    disc(x + .16, z + .02, .34, '#04282d', .09 * g.globalAlpha); g.globalAlpha = part(d, 1.4, 3.2) * fog(z, 20, 90);
+    const n = still ? 6 : Math.floor(now / 55 + (k === 'uz' ? 13 : 0)) % 40, cw = cl.naturalWidth / 8, chh = cl.naturalHeight / 5, W1 = 1.52 * u, H1 = W1 * chh / cw;
+    g.drawImage(po, q.x - .36 * u, q.y - 2.646 * u, .72 * u, 2.736 * u); g.drawImage(cl, n % 8 * cw, (n >> 3) * chh, cw, chh, q.x - .05 * u, q.y - 1.842 * u - H1 / 2, W1, H1); g.globalAlpha = 1; };
+  const all = [...hills.filter((h) => h[1] >= -2).map((h) => [h[1], () => hill(h)]), [-.6, () => mast('cn', -1.45, -.6)], [LONG - .6, () => mast('uz', -1.45, LONG - .6)]]; all.sort((a, b) => a[0] - b[0]).forEach((e) => e[1]());
+}
+let inBox = false; new IntersectionObserver((l) => { inBox = l[0].isIntersecting; if (inBox && loose > 0 && !sailing) sailing = requestAnimationFrame(sail); }).observe($pick);
 
 // 2016 to today: huge years pass behind, three stops pass in front, a golden ball rolls along the line
 const yrs = $('#a4 .yrs'), stns = $$('#a4 .stn'), mvs = $$('#a4 .mv'), lnf = $('#a4 .ln i'), lnb = $('#a4 .ln img');
@@ -164,7 +212,7 @@ function loadMap() {
 }
 
 // the cue: how far this scene has come, and one press to the next one
-const cue = $('#cue'), arc = $('#cue .pr'), pins = [[a1, .5, .98], [s2, .49, .97], [a2, .42, .97], [a4, .5, .98], [s5, .345, .6, .985]];
+const cue = $('#cue'), arc = $('#cue .pr'), pins = [[a1, .37, .985], [s2, .49, .97], [a2, .42, .97], [a4, .5, .98], [s5, .345, .6, .985]];
 let knows = false;
 function hint(y) {
   const top = box.get(s1), pin = pins.find(([e]) => { const b = box.get(e); return y > b.y - H * .12 && y < b.y + b.h - H * .8; }), hero = y < top.h * .55, v = hero ? 0 : pin ? clamp(run(pin[0])(y)) : 0;
@@ -201,21 +249,22 @@ const io = (els, f, o) => { const v = new IntersectionObserver((l) => l.forEach(
 io([s5], loadMap, { rootMargin: '300% 0px' });
 addEventListener('load', () => setTimeout(() => { base.loading = 'eager'; }, 2500));
 io([a1, a4], (e) => $$('img', e).forEach((i) => { i.loading = 'eager'; }), { rootMargin: '120% 0px' });
+io([a1], () => ['q1', 'q2', 'q3', 'q4', 'b-cn', 'b-uz', 'tayoq', 'tog0', 'tog1', 'tog2', 'tog3'].forEach(pic), { rootMargin: '-8% 0px' });
 new IntersectionObserver((l) => { seen = l[0].isIntersecting; if (seen && !pulse && !still) pulse = requestAnimationFrame(breathe); }).observe(s5);
 if (!still) {
   io($$('.rv'), (e) => e.classList.add('on'), { rootMargin: '0px 0px -12% 0px' });
   io([$('#s4 b')], (num) => { const t0 = performance.now(), go = (t) => { const k = clamp((t - t0) / 1600), v = Math.round(1000 * (1 - (1 - k) ** 4)) * 100; num.textContent = (k < 1 ? String(v).replace(/\B(?=(\d{3})+$)/g, ' ') : '100 000') + '+'; if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }, { threshold: .5 });
 }
 
-// waving flags: every flag is a sheet of 32 ready frames (bayroq.py), so a frame costs one copy; only flags on screen move
-const sheets = {}, flags = $$('.fl').map((c) => ({ c, on: false })); flags.forEach(({ c }) => { c.width = 190; c.height = 164; });
+// waving flags: every flag is a sheet of 40 ready frames (by.py, mato.py), so a frame costs one copy; only flags on screen move
+const sheets = {}, flags = $$('.fl').map((c) => ({ c, on: false })); flags.forEach(({ c }) => { c.width = 240; c.height = 204; });
 let flying = 0, beat = 0;
 function fly(now) {
   const up = flags.filter((f) => f.on); if (!up.length) { flying = 0; return; } flying = requestAnimationFrame(fly);
-  if (now - beat < 60) return; beat = now; let wait = false;
+  if (now - beat < 50) return; beat = now; let wait = false;
   up.forEach((f, i) => {
-    const k = f.c.dataset.f, im = sheets[k] || (sheets[k] = Object.assign(new Image(), { src: `a/w-${k}.webp` })), n = still ? 0 : Math.floor(now / 63 + i * 7) % 32; if (!im.complete || !im.naturalWidth) { wait = true; return; }
-    const g = f.c.getContext('2d'); g.clearRect(0, 0, 190, 164); g.drawImage(im, n % 8 * 190, (n >> 3) * 164, 190, 164, 0, 0, 190, 164);
+    const k = f.c.dataset.f, im = sheets[k] || (sheets[k] = Object.assign(new Image(), { src: `a/m-${k}.webp` })), n = still ? 0 : Math.floor(now / 55 + i * 7) % 40; if (!im.complete || !im.naturalWidth) { wait = true; return; }
+    const g = f.c.getContext('2d'); g.clearRect(0, 0, 240, 204); g.drawImage(im, n % 8 * 240, (n >> 3) * 204, 240, 204, 0, 0, 240, 204);
   });
   if (still && !wait) { cancelAnimationFrame(flying); flying = 0; }
 }
