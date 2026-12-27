@@ -131,7 +131,7 @@ function map(y) {
   pl.style.transform = `translate3d(${x}px,${yy}px,0) scale(${c[2]})`;
   routes = [still ? 1 : .001 + part(p, -.05, .33) * .999, still ? 1 : part(p, .64, .97)];
   const fs = Math.max(15, Math.min(25, W * .013), w * .008);
-  for (const k in lbs) { const o = (narrow || innerHeight < 500) && k === 'kg' ? [.9, -1.5, -.32] : narrow && k === 'cn' ? [-1.2, 1.7, -1] : off[k], l = k === 'uzb' ? G.uz : G.l[k]; lbs[k].style.transform = `translate(${x + l[0] * w + o[0] * fs}px,${yy + l[1] * h + o[1] * fs}px) translate(${o[2] * 100}%,-50%)`; }
+  for (const k in lbs) { const o = k === 'kg' ? [.9, -1.5, -.32] : narrow && k === 'cn' ? [-1.2, 1.7, -1] : off[k], l = k === 'uzb' ? G.uz : G.l[k]; lbs[k].style.transform = `translate(${x + l[0] * w + o[0] * fs}px,${yy + l[1] * h + o[1] * fs}px) translate(${o[2] * 100}%,-50%)`; }
   const n = routes[1], show = { cn: p < .24, uzb: p > .33, kz: n > .97, kg: n > .54, tj: n > .65, tm: n > .79 };
   for (const k in show) if (lbs[k].v !== show[k]) { lbs[k].v = show[k]; lbs[k].classList.toggle('on', show[k]); }
   choose(chs, p < .35 ? 0 : p < .62 ? 1 : 2, (e, on) => e.classList.toggle('on', on)); road(performance.now());
@@ -198,7 +198,8 @@ measure(); let mw = innerWidth; new ResizeObserver(() => measure()).observe(docu
 
 // once each
 const io = (els, f, o) => { const v = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { v.unobserve(e.target); f(e.target); } }), o); els.forEach((e) => v.observe(e)); };
-io([s5], loadMap, { rootMargin: '150% 0px' });
+io([s5], loadMap, { rootMargin: '300% 0px' });
+addEventListener('load', () => setTimeout(() => { base.loading = 'eager'; }, 2500));
 io([a1, a4], (e) => $$('img', e).forEach((i) => { i.loading = 'eager'; }), { rootMargin: '120% 0px' });
 new IntersectionObserver((l) => { seen = l[0].isIntersecting; if (seen && !pulse && !still) pulse = requestAnimationFrame(breathe); }).observe(s5);
 if (!still) {
